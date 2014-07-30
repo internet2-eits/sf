@@ -1,5 +1,28 @@
+require "restforce"
 require "sf/version"
-
+require "sf/base"
+require "sf/account"
+require "sf/contact"
+require "sf/contact_affiliation"
+require "sf/reg_event"
+require "sf/reg_registration"
+require "sf/reg_item"
 module Sf
-  # Your code goes here...
+  class << self
+    def client
+      if @client.nil?
+        if File.exist?("#{::Rails.root.to_s}/config/restforce.yml")
+          sfdc_auth_config = YAML.load_file("#{::Rails.root.to_s}/config/restforce.yml")
+          @client = Restforce.new :host => sfdc_auth_config['host'],
+            :username => sfdc_auth_config['username'],
+            :password => sfdc_auth_config['password'],
+            :security_token => sfdc_auth_config['security_token'],
+            :client_id => sfdc_auth_config['client_id'],
+            :client_secret => sfdc_auth_config['client_secret']
+        end
+      else
+        @client
+      end
+    end
+  end
 end

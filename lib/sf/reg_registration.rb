@@ -1,0 +1,151 @@
+class Sf::RegRegistration
+  include Sf::Base
+  attr_accessor :registration, :zip
+
+  FIELDS = ['account_id', 'cc_email', 'city', 'contact_id', 'country',
+            'created_at', 'designation', 'email', 'event_code',
+            'exclude_directory', 'first_name', 'full_name', 'functional_title',
+            'informal_name', 'last_name', 'processed_by', 'processed_at',
+            'mobile_number', 'user_entered_organization_name',
+            'organization_display_name', 'phone_number', 'prefix',
+            'reg_classes', 'reg_event_id', 'reg_registration_id', 'rne_private',
+            'roster_private', 'sponsor_private', 'state', 'status',
+            'street_address', 'submitted_at', 'title', 'updated_at', 'version',
+            'website', 'zip' ]
+  
+  FIELDS_SELECT_STR = FIELDS.map{|fd| "#{fd}__c"}.join(', ')
+
+  def initialize(reg_registration=nil)
+    @reg_registration = reg_registration.nil? ? Restforce::SObject.new(sobject_type: 'RegRegistration__c') : reg_registration
+  end
+
+  def method_missing(method_name, *args, &block)
+    @reg_registration.send(method_name, *args, &block)
+  end
+
+  def respond_to_missing?(method_name, include_private = false)
+    @reg_registration.respond_to?(method_name, include_private) || super
+  end
+
+  def create_from_registration
+    attrs = {}
+    self.registration_mapping.each do |reg_attr, sf_reg_attr|
+      reg_value = self.registration.send(reg_attr)
+      reg_value = reg_value.iso8601 if reg_value.class.eql?(ActiveSupport::TimeWithZone)
+      attrs[sf_reg_attr] = reg_value unless reg_value.nil?
+    end
+    attrs['event_code__c'] = self.registration.event.code
+    attrs['reg_event_id__c'] = self.registration.event.sf_event_id
+    attrs['processed_at__c'] = Time.now.iso8601
+    if self.registration.payment.present? and payment = self.registration.payment
+      attrs['payment_method__c'] = payment.payment_method
+      attrs['credit_card_type__c'] = payment.card_type
+      attrs['charged_amount__c'] = payment.charge_amount
+      attrs['paid_amount__c'] = payment.paid_amount
+      attrs['credit_card_number__c'] = payment.card_last4
+      attrs['payment_reference_id__c'] = payment.pnref
+      attrs['bank_authorization_code__c'] = payment.authcode
+    end
+    if sf_reg_id = Sf.client.create("RegRegistration__c", attrs)
+      self.registration.reg_items.each do |reg_item|
+        #TODO: rescue and rollback
+        if reg_item.sf_reg_item_id = Sf::RegItem.create_for(reg_item, sf_reg_id)
+          reg_item.save
+        end
+      end
+    end
+    sf_reg_id
+  end
+
+  def update(attrs = {})
+    attrs['Id'] = self.Id
+    Sf.client.update("RegRegistration__c", attrs)  
+  end
+
+  def registration_mapping
+    {
+      'sf_account_id' => 'account_id__c',
+      'cc_email' => 'cc_email__c',
+      'city' => 'city__c',
+      'sf_id' => 'contact_id__c',
+      'country' => 'country__c',
+      'created_at' => 'created_at__c',
+      'designation' => 'designation__c',
+      'created_at' => 'created_at__c',
+      'email' => 'email__c',
+      'first_name' => 'first_name__c',
+      'full_name' => 'full_name__c',
+      'functional_title' => 'functional_title__c',
+      'informal_name' => 'informal_name__c',
+      'last_name' => 'last_name__c',
+      'mobile_number' => 'mobile_number__c',
+      'organization_name' => 'user_entered_organization_name__c',
+      'phone_number' => 'phone_number__c',
+      'prefix' => 'prefix__c',
+      'reg_classes' => 'reg_classes__c',
+      'id' => 'reg_registration_id__c',
+      'rne_private' => 'rne_private__c',
+      'roster_private' => 'roster_private__c',
+      'sponsor_private' => 'sponsor_private__c',
+      'state' => 'state__c',
+      'status' => 'status__c',
+      'street_address' => 'street_address__c',
+      'submitted_at' => 'submitted_at__c',
+      'title' => 'title__c',
+      'updated_at' => 'updated_at__c',
+      'version' => 'version__c',
+      'website' => 'website__c',
+      'zip' => 'zip__c',
+      'total' => 'charged_amount__c',
+      'processed_by' => 'processed_by__c',
+      'processed_at' => 'processed_at__c',
+      'receipt_id' => 'receipt_id__c',
+      'reference_id' => 'reference_id__c',
+      'balance' => 'balance__c',
+      'from_ip_address' => 'ip_address__c'
+    }
+  end
+
+  def self.all
+    build_collection Sf.client.query(
+      "SELECT #{Sf::RegRegistration::FIELDS_SELECT_STR}
+      FROM RegRegistration__c"
+    )
+  end
+
+  def self.find(id)
+    new Sf.client.find("RegRegistration__c", id)  
+  end
+
+  def self.find_all_by_event_code(code)
+    self.where(event_code__c: code)
+  end
+
+  def self.where(args = {})
+    where = args.map {|k,v| "#{k} = \'#{v}\'"}.join(" and ")
+    sobjects = Sf.client.query("select #{FIELDS_SELECT_STR} from RegRegistration__c where #{where}")
+    build_collection sobjects unless sobjects.blank?
+  end
+
+  def self.create_for(reg_item, sf_reg_id)
+    sf_reg_item = self.new(reg_item)
+    sf_reg_item.create_from_reg_item_for(sf_reg_id)
+  end
+
+  def self.attendees_for(event_code, reg_item_code)
+    return if event_code.nil? or reg_item_code.nil?
+    rr = 'reg_registration_id__r'
+    selects = "#{rr}.Id, #{rr}.email__c, #{rr}.last_name__c, #{rr}.first_name__c, #{rr}.account_id__r.Name, #{rr}.roster_private__c"
+    where = "code__c = \'#{reg_item_code}\' and #{rr}.event_code__c = \'#{event_code}\' and #{rr}.status__c = 'processed'"
+    sobjects = Sf.client.query("select #{selects} from RegItem__c where #{where}")
+    build_collection sobjects.map(&:reg_registration_id__r) unless sobjects.blank?
+  end
+
+  def self.roster_for(event_code, reg_item_code)
+    all_attendees = self.attendees_for(event_code, reg_item_code)  
+    all_attendees.map!{|a| a unless a.roster_private__c} unless all_attendees.nil?
+    all_attendees.compact unless all_attendees.nil?
+  end
+
+end
+

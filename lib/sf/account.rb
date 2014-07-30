@@ -1,0 +1,85 @@
+class Sf::Account
+  include Sf::Base
+
+  FIELDS = ['Id', 'Name', 'Member_Type__c', 'Member_Category__c', 'Member_Join_Date__c', 'Status__c', 'Website']
+  FIELDS_SELECT_STR = FIELDS.join(', ')
+  MEMBER_TYPES = ['R&E Network Member', 'University Member', 'Industry Member', 'Affiliate Member']
+  MEMBER_TYPES_STR = MEMBER_TYPES.map{|v| "\'#{v}\'"}.join(', ')
+
+  def initialize(account=nil)
+    @account = account
+  end
+
+  def update(args={})
+    params = {Id: self.Id}
+    args.map {|k,v| params[k] = v}
+  end
+
+  def contacts
+    Sf::Contact.where({AccountId: self.Id, Status__c: 'Active'})
+  end
+
+  def method_missing(method_name, *args, &block)
+    @account.send(method_name, *args, &block)
+  end
+
+  def respond_to_missing?(method_name, include_private = false)
+    @account.respond_to?(method_name, include_private) || super
+  end
+
+  # Class Methods
+  def self.find(id)
+    new Sf.client.find("Account", id)
+  end
+
+  def self.find_by(args = {})
+    where = args.map {|k,v| "#{k} = \'#{v}\'"}.join(" and ")
+    sobject = Sf.client.query("select #{FIELDS_SELECT_STR} from Account where #{where}").first
+    if sobject.present?
+      new sobject
+    end
+  end
+
+  def self.intl_partners
+    build_collection Sf.client.query("select #{FIELDS_SELECT_STR} from Account where Member_Category__c = 'International Partner' order by Name")      
+  end
+
+  def self.members
+    build_collection Sf.client.query("select #{FIELDS_SELECT_STR} from Account where Member_Type__c IN (#{MEMBER_TYPES_STR}) order by Name")      
+  end
+
+  def self.all
+    build_collection Sf.client.query("select #{FIELDS_SELECT_STR} from Account order by Name")      
+  end
+
+  def self.community_orgs
+    build_collection Sf.client.query(
+      "select #{FIELDS_SELECT_STR} from Account 
+      where Name='Internet2' or InCommon_Participant__c = true 
+      or Member_Type__c IN (#{MEMBER_TYPES_STR}) 
+      or Member_Category__c = 'International Partner' 
+      order by Name"
+    )      
+  end
+
+  def self.incommon_participants
+    build_collection Sf.client.query("select #{FIELDS_SELECT_STR} from Account where InCommon_Participant__c = true order by Name")      
+  end
+
+  def self.internet2
+    i2 = find_by({Name: "Internet2", Status__c: "Active"})  
+    find i2.Id
+  end
+
+  def self.member?(account_id)
+    members.map(&:Id).include?(account_id)
+  end
+
+  def self.inc_part?(account_id)
+    incommon_participants.map(&:Id).include?(account_id)
+  end
+
+  def self.intl_partner?(account_id)
+    intl_partners.map(&:Id).include?(account_id)
+  end
+end

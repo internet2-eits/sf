@@ -39,4 +39,9 @@ class Sf::RegItem
     }
   end
 
+  def self.create_for(reg_item, sf_reg_id)
+    sf_reg_item = self.new(reg_item)
+    sf_reg_item.create_from_reg_item_for(sf_reg_id)
+  end
+
 end

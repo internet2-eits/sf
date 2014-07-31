@@ -128,11 +128,6 @@ class Sf::RegRegistration
     build_collection sobjects unless sobjects.blank?
   end
 
-  def self.create_for(reg_item, sf_reg_id)
-    sf_reg_item = self.new(reg_item)
-    sf_reg_item.create_from_reg_item_for(sf_reg_id)
-  end
-
   def self.attendees_for(event_code, reg_item_code)
     return if event_code.nil? or reg_item_code.nil?
     rr = 'reg_registration_id__r'

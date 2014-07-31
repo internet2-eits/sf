@@ -11,7 +11,7 @@ class Sf::RegRegistration
             'reg_classes', 'reg_event_id', 'reg_registration_id', 'rne_private',
             'roster_private', 'sponsor_private', 'state', 'status',
             'street_address', 'submitted_at', 'title', 'updated_at', 'version',
-            'website', 'zip' ]
+            'website', 'zip', 'fax_number' ]
   
   FIELDS_SELECT_STR = FIELDS.map{|fd| "#{fd}__c"}.join(', ')
 
@@ -81,6 +81,7 @@ class Sf::RegRegistration
       'mobile_number' => 'mobile_number__c',
       'organization_name' => 'user_entered_organization_name__c',
       'phone_number' => 'phone_number__c',
+      'fax_number' => 'fax_number__c',
       'prefix' => 'prefix__c',
       'reg_classes' => 'reg_classes__c',
       'id' => 'reg_registration_id__c',

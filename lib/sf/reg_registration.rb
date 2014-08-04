@@ -103,8 +103,7 @@ class Sf::RegRegistration
       'receipt_id' => 'receipt_id__c',
       'reference_id' => 'reference_id__c',
       'balance' => 'balance__c',
-      'from_ip_address' => 'ip_address__c',
-      'transferred_to_receipt_id' => 'transferred_to_receipt_id__c'
+      'from_ip_address' => 'ip_address__c'
     }
   end
 

@@ -1,3 +1,4 @@
+require "csv"
 class Sf::RegRegistration
   include Sf::Base
   attr_accessor :registration, :zip
@@ -131,7 +132,7 @@ class Sf::RegRegistration
   def self.attendees_for(event_code, reg_item_code)
     return if event_code.nil? or reg_item_code.nil?
     rr = 'reg_registration_id__r'
-    selects = "#{rr}.Id, #{rr}.email__c, #{rr}.last_name__c, #{rr}.first_name__c, #{rr}.account_id__r.Name, #{rr}.roster_private__c"
+    selects = "#{rr}.Id, #{rr}.email__c, #{rr}.last_name__c, #{rr}.first_name__c, #{rr}.account_id__r.Name, #{rr}.title__c, #{rr}.roster_private__c"
     where = "code__c = \'#{reg_item_code}\' and #{rr}.event_code__c = \'#{event_code}\' and #{rr}.status__c = 'processed'"
     sobjects = Sf.client.query("select #{selects} from RegItem__c where #{where}")
     build_collection sobjects.map(&:reg_registration_id__r) unless sobjects.blank?
@@ -143,5 +144,20 @@ class Sf::RegRegistration
     all_attendees.compact unless all_attendees.nil?
   end
 
+  def self.attendees_count(event_code, reg_item_code)
+    self.attendees_for(event_code, reg_item_code).size
+  end
+
+  def self.attendees_for_to_csv(event_code, reg_item_code)
+    self.to_csv self.attendees_for(event_code, reg_item_code)
+  end
+
+  def self.to_csv(list)
+    CSV.generate do |csv|
+      list.each do |a|
+        csv << [a.email__c, a.last_name__c, a.first_name__c]
+      end
+    end
+  end
 end
 

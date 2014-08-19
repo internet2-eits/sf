@@ -7,6 +7,10 @@ require "sf/contact_affiliation"
 require "sf/reg_event"
 require "sf/reg_registration"
 require "sf/reg_item"
+require "sf/session"
+require "sf/session_type"
+require "sf/track"
+require "sf/presenter"
 module Sf
   class << self
     def client

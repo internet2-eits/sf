@@ -55,7 +55,7 @@ class Sf::Session
   end
 
   def ready_to_publish?
-    required_attrs = %w(title__c abstract__c timestamp__c start_time__c date__c end_time__c)
+    required_attrs = %w(title__c timestamp__c start_time__c date__c end_time__c)
     ready = true
     required_attrs.each do |attr|
       if self.send(attr).blank? 
@@ -73,7 +73,7 @@ class Sf::Session
 
   def self.where(args = {})
     where = args.map {|k,v| "#{k} = \'#{v}\'"}.join(" and ")
-    sobjects = Sf.client.query("select Id, Name, title__c, primary_track_id__r.Name, session_type__r.Name, start_time__c, room_id__r.Name, cms_session_id__c from EventSession__c where #{where}")
+    sobjects = Sf.client.query("select Id, Name, title__c, primary_track_id__r.Name, session_type__r.Name, start_time__c, room_id__r.Name, cms_session_id__c, timestamp__c, date__c, end_time__c from EventSession__c where #{where}")
     build_collection sobjects unless sobjects.blank?
   end
 end

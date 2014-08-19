@@ -58,7 +58,7 @@ class Sf::Session
     required_attrs = %w(title__c abstract__c timestamp__c start_time__c date__c end_time__c)
     ready = true
     required_attrs.each do |attr|
-      if attr.blank? 
+      if self.send(attr).blank? 
         ready = false
         break
       end

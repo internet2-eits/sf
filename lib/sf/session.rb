@@ -66,9 +66,22 @@ class Sf::Session
     ready
   end
 
+  def <=>(b)
+    if self.start_time__c.present? and b.start_time__c.present?
+      self.start_time__c <=> b.start_time__c
+    else
+      0
+    end
+  end 
+
   def self.by_event_code(code)
     event = Sf::RegEvent.find_by(code__c: code)  
     self.where(event__c: event.Id) unless event.blank?
+  end
+
+  def self.unpublished_by_event_code(code)
+    event = Sf::RegEvent.find_by(code__c: code)  
+    self.where(event__c: event.Id, cms_session_id__c: '') unless event.blank?
   end
 
   def self.where(args = {})

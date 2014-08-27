@@ -55,7 +55,7 @@ class Sf::Session
   end
 
   def ready_to_publish?
-    required_attrs = %w(title__c timestamp__c start_time__c date__c end_time__c)
+    required_attrs = %w(title__c start_time__c date__c end_time__c)
     ready = true
     required_attrs.each do |attr|
       if self.send(attr).blank? 

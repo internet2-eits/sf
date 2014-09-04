@@ -23,8 +23,7 @@ module Sf
             :password => sfdc_auth_config['password'],
             :security_token => sfdc_auth_config['security_token'],
             :client_id => sfdc_auth_config['client_id'],
-            :client_secret => sfdc_auth_config['client_secret'],
-            :api_version => sfdc_auth_config['api_version']
+            :client_secret => sfdc_auth_config['client_secret']
         end
       else
         @client

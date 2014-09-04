@@ -24,6 +24,7 @@ module Sf
             :security_token => sfdc_auth_config['security_token'],
             :client_id => sfdc_auth_config['client_id'],
             :client_secret => sfdc_auth_config['client_secret']
+            :api_version => sfdc_auth_config['api_version']
         end
       else
         @client

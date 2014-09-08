@@ -12,6 +12,8 @@ require "sf/session_type"
 require "sf/track"
 require "sf/presenter"
 require "sf/sponsorship"
+require "sf/room"
+require "sf/venue"
 module Sf
   class << self
     def client

@@ -23,7 +23,7 @@ class Sf::Session
     sf_event = Sf::RegEvent.find_by_code(self.proposal.meeting_config.event_code)
     attrs = {}
     attrs['event__c'] = sf_event.Id
-    attrs['Name'] = self.proposal.session_title[0..79]
+    #attrs['Name'] = self.proposal.session_title[0..79]
     attrs['title__c'] = self.proposal.session_title
     attrs['abstract__c'] = self.proposal.abstract
     attrs['cms_proposal_id__c'] = self.proposal.id

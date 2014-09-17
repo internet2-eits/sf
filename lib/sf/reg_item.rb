@@ -20,7 +20,7 @@ class Sf::RegItem
       attrs[sf_reg_item_attr] = self.reg_item.send(reg_item_attr)
     end
     attrs['reg_registration_id__c'] = sf_reg_id
-    Sf.client.create("RegItem__c", attrs)
+    Sf.client.create!("RegItem__c", attrs)
   end
   def reg_item_mapping
     {

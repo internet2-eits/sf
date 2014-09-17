@@ -47,7 +47,7 @@ class Sf::RegRegistration
       attrs['payment_reference_id__c'] = payment.pnref
       attrs['bank_authorization_code__c'] = payment.authcode
     end
-    if sf_reg_id = Sf.client.create("RegRegistration__c", attrs)
+    if sf_reg_id = Sf.client.create!("RegRegistration__c", attrs)
       self.registration.reg_items.each do |reg_item|
         #TODO: rescue and rollback
         if reg_item.sf_reg_item_id = Sf::RegItem.create_for(reg_item, sf_reg_id)
@@ -132,7 +132,7 @@ class Sf::RegRegistration
   def self.attendees_for(event_code, reg_item_code)
     return if event_code.nil? or reg_item_code.nil?
     rr = 'reg_registration_id__r'
-    selects = "#{rr}.Id, #{rr}.email__c, #{rr}.last_name__c, #{rr}.first_name__c, #{rr}.account_id__r.Name, #{rr}.title__c, #{rr}.roster_private__c"
+    selects = "#{rr}.Id, #{rr}.email__c, #{rr}.last_name__c, #{rr}.first_name__c, #{rr}.account_id__r.Name, #{rr}.title__c, #{rr}.roster_private__c, #{rr}.LastModifiedDate, #{rr}.CreatedDate"
     where = "code__c = \'#{reg_item_code}\' and #{rr}.event_code__c = \'#{event_code}\' and #{rr}.status__c = 'processed'"
     sobjects = Sf.client.query("select #{selects} from RegItem__c where #{where}")
     build_collection sobjects.map(&:reg_registration_id__r) unless sobjects.blank?

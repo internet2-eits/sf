@@ -133,7 +133,7 @@ class Sf::RegRegistration
     return if event_code.nil? or reg_item_code.nil?
     rr = 'reg_registration_id__r'
     selects = "#{rr}.Id, #{rr}.email__c, #{rr}.last_name__c, #{rr}.first_name__c, #{rr}.account_id__r.Name, #{rr}.title__c, #{rr}.roster_private__c, #{rr}.LastModifiedDate, #{rr}.CreatedDate"
-    where = "code__c = \'#{reg_item_code}\' and #{rr}.event_code__c = \'#{event_code}\' and #{rr}.status__c = 'processed'"
+    where = "code__c = \'#{reg_item_code}\' and #{rr}.event_code__c = \'#{event_code}\'"
     sobjects = Sf.client.query("select #{selects} from RegItem__c where #{where}")
     build_collection sobjects.map(&:reg_registration_id__r) unless sobjects.blank?
   end

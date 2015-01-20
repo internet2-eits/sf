@@ -17,22 +17,56 @@ class Sf::RegEvent
     @reg_event.respond_to?(method_name, include_private) || super
   end
 
-  def create_from_event
-    attrs = {}
-    self.event_mapping.each do |event_attr, sf_event_attr|
-      reg_event_value = self.reg_event.send(event_attr)
-      reg_event_value = reg_event_value.iso8601 if reg_event_value.class.eql?(ActiveSupport::TimeWithZone)
-      attrs[sf_event_attr] = reg_event_value unless reg_event_value.nil?
-    end
-    Sf.client.create("RegEvent__c", attrs)
-  end
-
   def update(attrs = {})
     attrs['Id'] = self.Id
     Sf.client.update("RegEvent__c", attrs)  
   end
 
-  def event_mapping
+  def self.find(id)
+    new Sf.client.find("RegEvent__c", id)  
+  end
+
+  def self.find_by_code(code)
+    found_event = where({code__c: code}).first
+    new Sf.client.find("RegEvent__c", found_event.Id) unless found_event.nil?
+  end
+
+  def self.where(args = {})
+    where = args.map {|k,v| "#{k} = \'#{v}\'"}.join(" and ")
+    sobjects = Sf.client.query("select #{FIELDS_SELECT_STR} from RegEvent__c where #{where}")
+    build_collection sobjects unless sobjects.blank?
+  end
+
+  def self.create_from_event(event)
+    return if event.nil? or event.id.nil? or !event.class.eql?(Event)
+
+    # aborts if it is already in SF
+    if !!event.sf_event_id and sf_event = self.find(event.sf_event_id)
+      event.errors.add(:base, "RegEvent with ID #{sf_event.Id} already exists.")
+      return 
+    end
+    if !!event.code and sf_event = self.find_by_code(event.code) 
+      event.errors.add(:base, "RegEvent with ID #{sf_event.Id} already exists.")
+      return 
+    end
+
+    attrs = {}
+    self.event_mapping.each do |event_attr, sf_event_attr|
+      reg_event_value = event.send(event_attr)
+      reg_event_value = reg_event_value.iso8601 if reg_event_value.class.eql?(ActiveSupport::TimeWithZone)
+      attrs[sf_event_attr] = reg_event_value unless reg_event_value.nil?
+    end
+    attrs['Name'] = event.title
+    sf_reg_event_id = Sf.client.create("RegEvent__c", attrs)
+    event.sf_event_id = sf_reg_event_id
+    event.save
+    sf_reg_event = self.find(sf_reg_event_id)
+    self.new sf_reg_event 
+  end
+
+  private
+
+  def self.event_mapping
     {
       'code' => 'code__c',
       'start_date' => 'start_date__c',
@@ -52,18 +86,5 @@ class Sf::RegEvent
     }
   end
 
-  def self.find(id)
-    new Sf.client.find("RegEvent__c", id)  
-  end
-
-  def self.find_by_code(code)
-    where({code__c: code}).first
-  end
-
-  def self.where(args = {})
-    where = args.map {|k,v| "#{k} = \'#{v}\'"}.join(" and ")
-    sobjects = Sf.client.query("select #{FIELDS_SELECT_STR} from RegEvent__c where #{where}")
-    build_collection sobjects unless sobjects.blank?
-  end
 end
 

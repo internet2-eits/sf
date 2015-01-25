@@ -15,7 +15,7 @@ class Sf::RegMeeting
 
   def update(attrs = {})
     attrs['Id'] = self.Id
-    Sf.client.update("RegMeeting__c", attrs)  
+    Sf.client.update!("RegMeeting__c", attrs)  
   end
 
   def self.find(id)

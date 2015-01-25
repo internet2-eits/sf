@@ -35,6 +35,9 @@ class Sf::RegItem
       'reg_rate_description' => 'reg_rate_description__c',
       'reg_rate_id'          => 'reg_rate_id__c',
       'seqn'                 => 'seqn__c',
+      'sf_reg_meeting_id'    => 'reg_meeting_id__c',
+      'sf_reg_option_id'     => 'reg_option_id__c',
+      'response'	     => 'response__c',
       'created_at'           => 'created_at__c'
     }
   end

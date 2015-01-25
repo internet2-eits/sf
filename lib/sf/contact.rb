@@ -6,7 +6,8 @@ class Sf::Contact
             'Title', 'Email', 'HasOptedOutOfEmail', 'Phone', 'MailingStreet',
             'MailingCity', 'MailingState', 'MailingPostalCode', 'MailingCountry',
             'Status__c', 'Functional_Title__c', 'Informal_Name__c',
-            'Meeting_Reg_Pre_Population_Opt_Out__c', 'Meeting_Reg_Hold__c']
+            'Meeting_Reg_Pre_Population_Opt_Out__c', 'Meeting_Reg_Hold__c', 
+	    'gs_executive__c', 'techex_executive__c', 'gender__c']
   FIELDS_SELECT_STR = FIELDS.join(', ')
 
   def initialize(contact=nil)
@@ -75,6 +76,7 @@ class Sf::Contact
       'first_name'        =>  'FirstName',
       'last_name'         =>  'LastName',
       'informal_name'     =>  'Informal_Name__c',
+      'gender'		  =>  'gender__c',
       'title'             =>  'Title',
       'functional_title'  =>  'Functional_Title__c',
       'email'             =>  'Email',

@@ -3,7 +3,9 @@ class Sf::RegEvent
   attr_accessor :reg_event
 
   FIELDS = ['Id', 'code__c', 'start_date__c', 'end_date__c', 'max_attendees__c',
-            'early_rate_deadline__c', 'regular_rate_deadline__c', 'cancellation_deadline__c']
+            'early_rate_deadline__c', 'regular_rate_deadline__c', 
+	    'cancellation_deadline__c', 'status__c', 'title__c']
+
   FIELDS_SELECT_STR = FIELDS.join(', ')
   def initialize(reg_event=nil)
     @reg_event = reg_event.nil? ? Restforce::SObject.new(sobject_type: 'RegEvent__c') : reg_event
@@ -33,6 +35,12 @@ class Sf::RegEvent
 
   def self.where(args = {})
     where = args.map {|k,v| "#{k} = \'#{v}\'"}.join(" and ")
+    sobjects = Sf.client.query("select #{FIELDS_SELECT_STR} from RegEvent__c where #{where}")
+    build_collection sobjects unless sobjects.blank?
+  end
+
+  def self.by_codes(codes=[])
+    where = codes.map{|code| "code__c = \'#{code}\'"}.join(" or ")
     sobjects = Sf.client.query("select #{FIELDS_SELECT_STR} from RegEvent__c where #{where}")
     build_collection sobjects unless sobjects.blank?
   end

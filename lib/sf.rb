@@ -18,6 +18,7 @@ require "sf/presenter"
 require "sf/sponsorship"
 require "sf/room"
 require "sf/venue"
+require "sf/opportunity"
 module Sf
   class << self
     def client

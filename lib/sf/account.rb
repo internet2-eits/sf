@@ -1,7 +1,7 @@
 class Sf::Account
   include Sf::Base
 
-  FIELDS = ['Id', 'Name', 'Member_Type__c', 'Member_Category__c', 'Member_Join_Date__c', 'Status__c', 'Website']
+  FIELDS = ['Id', 'Name', 'Member_Type__c', 'Member_Category__c', 'Member_Join_Date__c', 'Status__c', 'Website', 'InCommon_Participant__c', 'iMIS_ID__c']
   FIELDS_SELECT_STR = FIELDS.join(', ')
   MEMBER_TYPES = ['R&E Network Member', 'University Member', 'Industry Member', 'Affiliate Member']
   MEMBER_TYPES_STR = MEMBER_TYPES.map{|v| "\'#{v}\'"}.join(', ')
@@ -27,6 +27,10 @@ class Sf::Account
     @account.respond_to?(method_name, include_private) || super
   end
 
+  def inc_execs
+    Sf::Contact.inc_execs_for(self.Id)
+  end
+
   # Class Methods
   def self.find(id)
     new Sf.client.find("Account", id)
@@ -41,33 +45,33 @@ class Sf::Account
   end
 
   def self.intl_partners
-    build_collection Sf.client.query("select #{FIELDS_SELECT_STR} from Account where Member_Category__c = 'International Partner' order by Name")      
+    build_collection Sf.client.query("select #{FIELDS_SELECT_STR} from Account where Member_Category__c = 'International Partner' order by Name")
   end
 
   def self.members
-    build_collection Sf.client.query("select #{FIELDS_SELECT_STR} from Account where Member_Type__c IN (#{MEMBER_TYPES_STR}) order by Name")      
+    build_collection Sf.client.query("select #{FIELDS_SELECT_STR} from Account where Member_Type__c IN (#{MEMBER_TYPES_STR}) order by Name")
   end
 
   def self.all
-    build_collection Sf.client.query("select #{FIELDS_SELECT_STR} from Account order by Name")      
+    build_collection Sf.client.query("select #{FIELDS_SELECT_STR} from Account order by Name")
   end
 
   def self.community_orgs
     build_collection Sf.client.query(
-      "select #{FIELDS_SELECT_STR} from Account 
-      where Name='Internet2' or InCommon_Participant__c = true 
-      or Member_Type__c IN (#{MEMBER_TYPES_STR}) 
-      or Member_Category__c = 'International Partner' 
+      "select #{FIELDS_SELECT_STR} from Account
+      where Name='Internet2' or InCommon_Participant__c = true
+      or Member_Type__c IN (#{MEMBER_TYPES_STR})
+      or Member_Category__c = 'International Partner'
       order by Name"
-    )      
+    )
   end
 
   def self.incommon_participants
-    build_collection Sf.client.query("select #{FIELDS_SELECT_STR} from Account where InCommon_Participant__c = true order by Name")      
+    build_collection Sf.client.query("select #{FIELDS_SELECT_STR} from Account where InCommon_Participant__c = true order by Name")
   end
 
   def self.internet2
-    i2 = find_by({Name: "Internet2", Status__c: "Active"})  
+    i2 = find_by({Name: "Internet2", Status__c: "Active"})
     find i2.Id
   end
 
@@ -82,4 +86,18 @@ class Sf::Account
   def self.intl_partner?(account_id)
     intl_partners.map(&:Id).include?(account_id)
   end
+
+  # It looks up for the past one year
+  def self.inc_parts_to_be
+    acct_ids = Sf::Opportunity.inc_participations(Date.today.prev_month(12)).map(&:AccountId)
+    accts_str = acct_ids.map{|v| "\'#{v}\'"}.join(', ')
+    build_collection Sf.client.query("select #{FIELDS_SELECT_STR} from Account where InCommon_Participant__c != true and Id in (#{accts_str})")
+  end
+
+  def self.inc_certs_to_be
+    acct_ids = Sf::Opportunity.cert_subscribers(Date.today.prev_month(12)).map(&:AccountId)
+    accts_str = acct_ids.map{|v| "\'#{v}\'"}.join(', ')
+    build_collection Sf.client.query("select #{FIELDS_SELECT_STR} from Account where InCommon_Participant__c = true and Id in (#{accts_str})")
+  end
+
 end

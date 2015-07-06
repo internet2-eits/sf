@@ -8,11 +8,12 @@ class Sf::RegRegistration
             'exclude_directory', 'first_name', 'full_name', 'functional_title',
             'informal_name', 'last_name', 'processed_by', 'processed_at',
             'mobile_number', 'user_entered_organization_name',
-            'organization_display_name', 'phone_number', 'prefix',
-            'reg_classes', 'reg_event_id', 'reg_registration_id', 'rne_private',
-            'roster_private', 'sponsor_private', 'state', 'status',
-            'street_address', 'submitted_at', 'title', 'updated_at', 'version',
-            'website', 'zip', 'fax_number' ]
+	    'organization_display_name', 'phone_number', 'prefix',
+	    'reg_classes', 'reg_event_id', 'reg_registration_id',
+	    'rne_private', 'roster_private', 'sponsor_private',
+	    'co_host_private', 'state', 'status', 'street_address',
+	    'submitted_at', 'title', 'updated_at', 'version', 'website', 'zip',
+	    'fax_number' ]
   
   FIELDS_SELECT_STR = FIELDS.map{|fd| "#{fd}__c"}.join(', ')
 
@@ -88,6 +89,7 @@ class Sf::RegRegistration
       'id' => 'reg_registration_id__c',
       'rne_private' => 'rne_private__c',
       'roster_private' => 'roster_private__c',
+      'co_host_private' => 'co_host_private__c',
       'sponsor_private' => 'sponsor_private__c',
       'state' => 'state__c',
       'status' => 'status__c',

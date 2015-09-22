@@ -34,7 +34,7 @@ class Sf::Contact
   def update(args={})
     params = {'Id' => self.Id}
     args.map {|k,v| params[k] = v}
-    Sf.client.update("Contact", params)
+    Sf.client.update!("Contact", params)
   end
 
   def set_person_by_email(email)
@@ -73,7 +73,7 @@ class Sf::Contact
 
   def update_from_person!
     begin
-      update!(self.attrs_from_person) if self.Id.present?
+      update(self.attrs_from_person) if self.Id.present?
     rescue Exception => e
       self.person.errors[:base] << e.to_s
       nil

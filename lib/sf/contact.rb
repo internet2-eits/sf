@@ -6,7 +6,7 @@ class Sf::Contact
             'Title', 'Email', 'HasOptedOutOfEmail', 'Phone', 'MailingStreet',
             'MailingCity', 'MailingState', 'MailingPostalCode', 'MailingCountry',
             'Status__c', 'Functional_Title__c', 'Informal_Name__c',
-            'Meeting_Reg_Pre_Population_Opt_Out__c', 'Meeting_Reg_Hold__c', 
+            'Meeting_Reg_Pre_Population_Opt_Out__c', 'Meeting_Reg_Hold__c',
 	    'gs_executive__c', 'techex_executive__c', 'gender__c', 'Contact_ID__c']
   FIELDS_SELECT_STR = FIELDS.join(', ')
 
@@ -63,11 +63,21 @@ class Sf::Contact
   end
 
   def create_from_person!
-    Sf.client.create("Contact", self.attrs_from_person)
+    begin
+      Sf.client.create!("Contact", self.attrs_from_person)
+    rescue Exception => e
+      self.person.errors[:base] << e.to_s
+      nil
+    end
   end
 
   def update_from_person!
-    update(self.attrs_from_person) if self.Id.present?
+    begin
+      update!(self.attrs_from_person) if self.Id.present?
+    rescue Exception => e
+      self.person.errors[:base] << e.to_s
+      nil
+    end
   end
 
   def sf_person_mapping

@@ -104,4 +104,17 @@ class Sf::Account
     build_collection Sf.client.query("select #{FIELDS_SELECT_STR} from Account where InCommon_Participant__c = true and Id in (#{accts_str})")
   end
 
+  def self.active_inc_parts(service_name)
+    today = Date.today.strftime('%Y-%m-%d')
+    sobjects = Sf.client.query("select 
+		    Supporting_Institution__r.Id,   
+		    Supporting_Institution__r.Name,   
+		    Supporting_Institution__r.InCommon_Website_Name__c,   
+		    Supporting_Institution__r.InCommon_Participant_Type__c,   
+		    Supporting_Institution__r.InCommon_Weblink__c   
+		    from Service_Institution__c where Service__r.Name = \'#{service_name}\' 
+		    and (Service_End_Date__c = null or Service_End_Date__c > today)
+		    and (Service_Start_Date__c = null or Service_Start_Date__c < today)")
+    build_collection sobjects.map(&:Supporting_Institution__r) unless sobjects.blank?
+  end  
 end

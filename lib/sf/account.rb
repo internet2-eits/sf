@@ -114,7 +114,8 @@ class Sf::Account
 		    Supporting_Institution__r.InCommon_Weblink__c   
 		    from Service_Institution__c where Service__r.Name = \'#{service_name}\' 
 		    and (Service_End_Date__c = null or Service_End_Date__c > today)
-		    and (Service_Start_Date__c = null or Service_Start_Date__c < today)")
+		    and (Service_Start_Date__c = null or Service_Start_Date__c < today)
+		    and Do_Not_Publish__c <> true")
     build_collection sobjects.map(&:Supporting_Institution__r) unless sobjects.blank?
   end  
 end

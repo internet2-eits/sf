@@ -73,7 +73,6 @@ class Sf::RegRegistration
       'country' => 'country__c',
       'created_at' => 'created_at__c',
       'designation' => 'designation__c',
-      'created_at' => 'created_at__c',
       'email' => 'email__c',
       'first_name' => 'first_name__c',
       'full_name' => 'full_name__c',

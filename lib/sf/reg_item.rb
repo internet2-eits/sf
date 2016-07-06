@@ -17,7 +17,9 @@ class Sf::RegItem
   def create_from_reg_item_for(sf_reg_id)
     attrs = {}
     self.reg_item_mapping.each do |reg_item_attr, sf_reg_item_attr|
-      attrs[sf_reg_item_attr] = self.reg_item.send(reg_item_attr)
+      reg_item_value = self.reg_item.send(reg_item_attr)
+      reg_item_value = reg_item_value.iso8601 if reg_item_value.eql?(ActiveSupport::TimeWithZone)
+      attrs[sf_reg_item_attr] = reg_item_value unless reg_item_value.nil?
     end
     attrs['reg_registration_id__c'] = sf_reg_id
     Sf.client.create!("RegItem__c", attrs)

@@ -6,6 +6,10 @@ class Sf::RegItem
     @reg_item = reg_item.nil? ? Restforce::SObject.new(sobject_type: 'RegItem__c') : reg_item
   end
 
+  def self.class_name
+    "RegItem__c"
+  end
+
   def method_missing(method_name, *args, &block)
     @reg_item.send(method_name, *args, &block)
   end
@@ -49,5 +53,4 @@ class Sf::RegItem
     sf_reg_item = self.new(reg_item)
     sf_reg_item.create_from_reg_item_for(sf_reg_id)
   end
-
 end

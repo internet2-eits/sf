@@ -72,6 +72,18 @@ class Sf::RegEvent
     self.new sf_reg_event 
   end
 
+  # updating contact id on all reg_items in the reg event
+  def update_contact_id_in_reg_items
+    rr = 'reg_registration_id__r'
+    sf_reg_items = Sf.client.query("select Id, Contact__c, #{rr}.Id, #{rr}.contact_id__c from RegItem__c where #{rr}.event_code__c = \'#{self.code__c}\'")
+    sf_reg_items.each do |item|
+      next unless item.Contact__c.nil?
+      attrs = {'Id' => item.Id, 'Contact__c' => item.reg_registration_id__r.contact_id__c}
+      Sf.client.update!("RegItem__c", attrs)
+    end
+  end
+
+
   private
 
   def self.event_mapping

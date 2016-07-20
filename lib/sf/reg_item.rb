@@ -22,6 +22,7 @@ class Sf::RegItem
       attrs[sf_reg_item_attr] = reg_item_value unless reg_item_value.nil?
     end
     attrs['reg_registration_id__c'] = sf_reg_id
+    attrs['Contact__c'] = self.reg_item.send(:sf_contact_id)
     Sf.client.create!("RegItem__c", attrs)
   end
   def reg_item_mapping

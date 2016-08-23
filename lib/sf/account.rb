@@ -87,7 +87,7 @@ class Sf::Account
     intl_partners.map(&:Id).include?(account_id)
   end
 
-  # It looks up for the past one year
+  # Accounts with a closed won opportunity but not yet the "InCommon Control" check box is checked.
   def self.inc_parts_to_be
     acct_ids = Sf::Opportunity.inc_participations(Date.today.prev_month(2)).map(&:AccountId)
     if acct_ids.empty?

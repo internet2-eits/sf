@@ -7,7 +7,7 @@ class Sf::Contact
             'MailingCity', 'MailingState', 'MailingPostalCode', 'MailingCountry',
             'Status__c', 'Functional_Title__c', 'Informal_Name__c',
             'Meeting_Reg_Pre_Population_Opt_Out__c', 'Meeting_Reg_Hold__c',
-	    'gs_executive__c', 'techex_executive__c', 'gender__c', 'Contact_ID__c']
+            'gs_executive__c', 'techex_executive__c', 'gender__c', 'Contact_ID__c']
   FIELDS_SELECT_STR = FIELDS.join(', ')
 
   def initialize(contact=nil)
@@ -128,7 +128,7 @@ class Sf::Contact
     from = 'Contact_Affiliation__c'
     inc_exec_filter = {
       Account__c: account_id, Role__c: "Executive Contact",
-      Program__c: "InCommon", Status__c: "Current"
+      Program__c: "Trust & Identity", Status__c: "Current"
     }
     where = inc_exec_filter.map {|k,v| "#{k} = \'#{v}\'"}.join(" and ")
     build_contacts(from, where)

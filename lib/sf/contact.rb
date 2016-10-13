@@ -128,7 +128,7 @@ class Sf::Contact
     from = 'Contact_Affiliation__c'
     inc_exec_filter = {
       Account__c: account_id, Role__c: "Executive Contact",
-      Program__c: "Trust & Identity", Status__c: "Current"
+      Program__c: "Trust and Identity", Status__c: "Current"
     }
     where = inc_exec_filter.map {|k,v| "#{k} = \'#{v}\'"}.join(" and ")
     build_contacts(from, where)

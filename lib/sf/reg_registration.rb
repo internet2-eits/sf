@@ -8,13 +8,13 @@ class Sf::RegRegistration
             'exclude_directory', 'first_name', 'full_name', 'functional_title',
             'informal_name', 'last_name', 'processed_by', 'processed_at',
             'mobile_number', 'user_entered_organization_name',
-	    'organization_display_name', 'phone_number', 'prefix',
-	    'reg_classes', 'reg_event_id', 'reg_registration_id',
-	    'rne_private', 'roster_private', 'sponsor_private',
-	    'co_host_private', 'state', 'status', 'street_address',
-	    'submitted_at', 'title', 'updated_at', 'version', 'website', 'zip',
-	    'fax_number' ]
-  
+            'derived_organization_name', 'phone_number', 'prefix',
+            'reg_classes', 'reg_event_id', 'reg_registration_id',
+            'rne_private', 'roster_private', 'sponsor_private',
+            'co_host_private', 'state', 'status', 'street_address',
+            'submitted_at', 'title', 'updated_at', 'version', 'website', 'zip',
+            'fax_number', 'check_in_at', 'receipt_id' ]
+
   FIELDS_SELECT_STR = FIELDS.map{|fd| "#{fd}__c"}.join(', ')
 
   def initialize(reg_registration=nil)
@@ -61,7 +61,7 @@ class Sf::RegRegistration
 
   def update(attrs = {})
     attrs['Id'] = self.Id
-    Sf.client.update("RegRegistration__c", attrs)  
+    Sf.client.update("RegRegistration__c", attrs)
   end
 
   def registration_mapping
@@ -106,7 +106,8 @@ class Sf::RegRegistration
       'reference_id' => 'reference_id__c',
       'balance' => 'balance__c',
       'from_ip_address' => 'ip_address__c',
-      'sf_reg_event_id' => 'reg_event_id__c'
+      'sf_reg_event_id' => 'reg_event_id__c',
+      'check_in_at' => 'check_in_at__c'
     }
   end
 
@@ -118,16 +119,62 @@ class Sf::RegRegistration
   end
 
   def self.find(id)
-    new Sf.client.find("RegRegistration__c", id)  
+    new Sf.client.find("RegRegistration__c", id)
   end
 
   def self.find_all_by_event_code(code)
-    self.where(event_code__c: code)
+    where_stmt = self.where(event_code__c: code)
+    self.query(where_stmt, order_stmt)
+  end
+
+  def self.all_processed(code)
+    where_stmt = self.where({event_code__c: code, status__c: "processed"})
+    order_stmt = self.order_by(last_name__c: "ASC")
+    self.query(where_stmt, order_stmt)
+  end
+
+  def self.all_checked_in(code)
+    where_stmt = "event_code__c = \'#{code}\' and check_in_at__c != null"
+    order_stmt = self.order_by(last_name__c: "ASC")
+    self.query(where_stmt, order_stmt)
+  end
+
+  def self.not_checked_in(code)
+    where_stmt = "event_code__c = \'#{code}\' and status__c = \'processed\' and check_in_at__c = null"
+    order_stmt = self.order_by(last_name__c: "ASC")
+    self.query(where_stmt, order_stmt)
+  end
+
+  def self.not_checked_in_a_to_i(code)
+    where_stmt = "event_code__c = \'#{code}\' and status__c = \'processed\' and check_in_at__c = null and last_name__c < \'J\'"
+    order_stmt = self.order_by(last_name__c: "ASC")
+    self.query(where_stmt, order_stmt)
+  end
+
+  def self.not_checked_in_j_to_r(code)
+    where_stmt = "event_code__c = \'#{code}\' and status__c = \'processed\' and check_in_at__c = null and last_name__c > \'J\' and last_name__c < \'S\'"
+    order_stmt = self.order_by(last_name__c: "ASC")
+    self.query(where_stmt, order_stmt)
+  end
+
+  def self.not_checked_in_s_to_z(code)
+    where_stmt = "event_code__c = \'#{code}\' and status__c = \'processed\' and check_in_at__c = null and last_name__c > \'S\'"
+    order_stmt = self.order_by(last_name__c: "ASC")
+    self.query(where_stmt, order_stmt)
   end
 
   def self.where(args = {})
-    where = args.map {|k,v| "#{k} = \'#{v}\'"}.join(" and ")
-    sobjects = Sf.client.query("select #{FIELDS_SELECT_STR} from RegRegistration__c where #{where}")
+    args.map {|k,v| "#{k} = \'#{v}\'"}.join(" and ")
+  end
+
+  # order_by(last_name: "ASC")
+  def self.order_by(args = {})
+    orders = args.map {|k,v| "#{k} #{v}"}.join(" ")
+    "ORDER BY #{orders}"
+  end
+
+  def self.query(where_stmt, order_stmt)
+    sobjects = Sf.client.query("select Id, #{FIELDS_SELECT_STR} from RegRegistration__c where #{where_stmt} #{order_stmt}")
     build_collection sobjects unless sobjects.blank?
   end
 
@@ -141,7 +188,7 @@ class Sf::RegRegistration
   end
 
   def self.roster_for(event_code, reg_item_code)
-    all_attendees = self.attendees_for(event_code, reg_item_code)  
+    all_attendees = self.attendees_for(event_code, reg_item_code)
     all_attendees.map!{|a| a unless a.roster_private__c} unless all_attendees.nil?
     all_attendees.compact unless all_attendees.nil?
   end

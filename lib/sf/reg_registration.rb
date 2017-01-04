@@ -106,8 +106,7 @@ class Sf::RegRegistration
       'reference_id' => 'reference_id__c',
       'balance' => 'balance__c',
       'from_ip_address' => 'ip_address__c',
-      'sf_reg_event_id' => 'reg_event_id__c',
-      'check_in_at' => 'check_in_at__c'
+      'sf_reg_event_id' => 'reg_event_id__c'
     }
   end
 

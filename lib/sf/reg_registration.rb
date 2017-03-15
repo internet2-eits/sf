@@ -135,31 +135,31 @@ class Sf::RegRegistration
   def self.all_checked_in(code)
     where_stmt = "event_code__c = \'#{code}\' and check_in_at__c != null"
     order_stmt = self.order_by(last_name__c: "ASC")
-    self.query(where_stmt, order_stmt)
+    self.query_with_reg_item_codes(where_stmt, order_stmt)
   end
 
   def self.not_checked_in(code)
     where_stmt = "event_code__c = \'#{code}\' and status__c = \'processed\' and check_in_at__c = null"
     order_stmt = self.order_by(last_name__c: "ASC")
-    self.query(where_stmt, order_stmt)
+    self.query_with_reg_item_codes(where_stmt, order_stmt)
   end
 
   def self.not_checked_in_a_to_i(code)
     where_stmt = "event_code__c = \'#{code}\' and status__c = \'processed\' and check_in_at__c = null and last_name__c < \'J\'"
     order_stmt = self.order_by(last_name__c: "ASC")
-    self.query(where_stmt, order_stmt)
+    self.query_with_reg_item_codes(where_stmt, order_stmt)
   end
 
   def self.not_checked_in_j_to_r(code)
     where_stmt = "event_code__c = \'#{code}\' and status__c = \'processed\' and check_in_at__c = null and last_name__c > \'J\' and last_name__c < \'S\'"
     order_stmt = self.order_by(last_name__c: "ASC")
-    self.query(where_stmt, order_stmt)
+    self.query_with_reg_item_codes(where_stmt, order_stmt)
   end
 
   def self.not_checked_in_s_to_z(code)
     where_stmt = "event_code__c = \'#{code}\' and status__c = \'processed\' and check_in_at__c = null and last_name__c > \'S\'"
     order_stmt = self.order_by(last_name__c: "ASC")
-    self.query(where_stmt, order_stmt)
+    self.query_with_reg_item_codes(where_stmt, order_stmt)
   end
 
   def self.where(args = {})
@@ -170,6 +170,12 @@ class Sf::RegRegistration
   def self.order_by(args = {})
     orders = args.map {|k,v| "#{k} #{v}"}.join(" ")
     "ORDER BY #{orders}"
+  end
+
+  def self.query_with_reg_item_codes(where_stmt, order_stmt)
+    reg_item_select = "select code__c, reg_rate_code__c from reg_items__r"
+    sobjects = Sf.client.query("select Id, #{FIELDS_SELECT_STR}, (#{reg_item_select}) from RegRegistration__c where #{where_stmt} #{order_stmt}")
+    build_collection sobjects unless sobjects.blank?
   end
 
   def self.query(where_stmt, order_stmt)

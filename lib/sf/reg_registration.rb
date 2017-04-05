@@ -1,7 +1,7 @@
 require "csv"
 class Sf::RegRegistration
   include Sf::Base
-  attr_accessor :registration, :zip
+  attr_accessor :registration, :zip, :speaker, :sponsor
 
   FIELDS = ['account_id', 'cc_email', 'city', 'contact_id', 'country',
             'created_at', 'designation', 'email', 'event_code',
@@ -16,6 +16,8 @@ class Sf::RegRegistration
             'fax_number', 'check_in_at', 'receipt_id' ]
 
   FIELDS_SELECT_STR = FIELDS.map{|fd| "#{fd}__c"}.join(', ')
+  CKIN_REG_ITEMS_NO_DISP = %w(rwelcome paoi QFIRST)
+  CKIN_REG_RATES_NO_DISP = %w(MK20 MOURATE MRATE MINCOM MEARLY GENERAL CRATE CMOU MFEDDISC NMEM MDAY)
 
   def initialize(reg_registration=nil)
     @reg_registration = reg_registration.nil? ? Restforce::SObject.new(sobject_type: 'RegRegistration__c') : reg_registration
@@ -213,5 +215,16 @@ class Sf::RegRegistration
       end
     end
   end
+
+  def self.with_speakers_and_sponsors(event_code, attendees)
+    speaker_ids = Sf::Session.presenter_ids_by_event_code(event_code)
+    sponsor_ids = Sf::Sponsorship.by_event_code(event_code).map(&:sponsor__c)
+    attendees.map do |a|
+      a.speaker = true if speaker_ids.include?(a.contact_id__c)
+      a.sponsor = true if sponsor_ids.include?(a.account_id__c)
+      a
+    end
+  end
+
 end
 

@@ -79,6 +79,19 @@ class Sf::Session
     self.where(event__c: event.Id) unless event.blank?
   end
 
+  def self.presenters_by_event_code(code)
+    event = Sf::RegEvent.find_by(code__c: code)
+    sobjects = Sf.client.query("select Id, cms_session_id__c, (select Id, contact_id__c from Event_Presenters__r)
+                               from EventSession__c where event__c = \'#{event.Id}\'")
+    build_collection sobjects unless sobjects.blank?
+  end
+
+  def self.presenter_ids_by_event_code(code)
+    self.presenters_by_event_code(code).map do |s|
+      s.Event_Presenters__r.map(&:contact_id__c) unless s.Event_Presenters__r.blank?
+    end.flatten.uniq.compact
+  end
+
   def self.unpublished_by_event_code(code)
     event = Sf::RegEvent.find_by(code__c: code)
     self.where(event__c: event.Id, cms_session_id__c: '') unless event.blank?

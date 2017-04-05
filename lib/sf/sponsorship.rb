@@ -1,6 +1,6 @@
 class Sf::Sponsorship
   include Sf::Base
-  attr_reader :sobject 
+  attr_reader :sobject
   attr_accessor :sponsor
 
   def initialize(sobject=nil)
@@ -34,6 +34,18 @@ class Sf::Sponsorship
     attrs = self.attrs_from_sponsor
     attrs["Id"] = self.Id
     Sf.client.update!("EventSponsorship__c", attrs) if self.sponsor.present?
+  end
+
+  def self.by_event_code(code)
+    event = Sf::RegEvent.find_by(code__c: code)
+    self.where(event__c: event.Id) unless event.blank?
+  end
+  def self.where(args = {})
+    where = args.map {|k,v| "#{k} = \'#{v}\'"}.join(" and ")
+    sobjects = Sf.client.query("select Id, event__c, contact__c, sponsor__c, logo_url__c,
+                               cms_sponsor_id__c, cms_sponsor_name__c, sponsorship_type__c
+                               from EventSponsorship__c where #{where}")
+    build_collection sobjects unless sobjects.blank?
   end
 end
 

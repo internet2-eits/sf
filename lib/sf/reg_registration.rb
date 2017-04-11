@@ -152,20 +152,9 @@ class Sf::RegRegistration
     self.query_with_reg_item_codes(where_stmt, order_stmt)
   end
 
-  def self.not_checked_in_a_to_i(code)
-    where_stmt = "event_code__c = \'#{code}\' and status__c = \'processed\' and check_in_at__c = null and last_name__c < \'J\'"
-    order_stmt = self.order_by(last_name__c: "ASC")
-    self.query_with_reg_item_codes(where_stmt, order_stmt)
-  end
-
-  def self.not_checked_in_j_to_r(code)
-    where_stmt = "event_code__c = \'#{code}\' and status__c = \'processed\' and check_in_at__c = null and last_name__c > \'J\' and last_name__c < \'S\'"
-    order_stmt = self.order_by(last_name__c: "ASC")
-    self.query_with_reg_item_codes(where_stmt, order_stmt)
-  end
-
-  def self.not_checked_in_s_to_z(code)
-    where_stmt = "event_code__c = \'#{code}\' and status__c = \'processed\' and check_in_at__c = null and last_name__c > \'S\'"
+  def self.not_checked_in_last_name_between(code, a, z)
+    next_letter = z.downcase + "zzzzzzzzzz"
+    where_stmt = "event_code__c = \'#{code}\' and status__c = \'processed\' and check_in_at__c = null and last_name__c >= \'#{a.upcase}\' and last_name__c < \'#{next_letter}\'"
     order_stmt = self.order_by(last_name__c: "ASC")
     self.query_with_reg_item_codes(where_stmt, order_stmt)
   end

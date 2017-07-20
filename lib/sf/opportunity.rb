@@ -38,4 +38,16 @@ class Sf::Opportunity
     sobjects = Sf.client.query("select #{FIELDS_SELECT_STR} from Opportunity where Name like '%Certificate Service%' and IsWon = true and CloseDate >= #{since}")
     build_collection sobjects unless sobjects.blank?
   end
+
+  def self.eduroam_opportunities
+    stages = "('Closed Won', 'Negotiation/Review', 'Transferred Internally', 'Proposal/Price Quote', 'Prospecting')"
+    sobjects = Sf.client.query("select #{FIELDS_SELECT_STR}, Account.Name from Opportunity where Name like '%Trust and Identity - eduroam%' and StageName in #{stages}")
+    build_collection sobjects unless sobjects.blank?
+  end
+
+  # stages
+  # "Prospecting", "Closed Won", "Proposal/Price Quote", "Closed Lost",
+  # "Negotiation/Review", "INACTIVE", "Value Proposition",
+  # "Transferred Internally", "Referred", "Id. Decision Makers",
+  # "Needs Analysis", "Qualification", "Perception Analysis"
 end

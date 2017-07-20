@@ -37,6 +37,10 @@ class Sf::Contact
     Sf.client.update!("Contact", params)
   end
 
+  def update_biography(biography)
+    Sf.client.update!("Contact", {'Id' => self.Id, 'Biography__c' => biography})
+  end
+
   def set_person_by_email(email)
     self.person = Sf::Contact.find_by(Email: email)
   end
@@ -98,16 +102,19 @@ class Sf::Contact
       'zip'               =>  'MailingPostalCode',
       'country'           =>  'MailingCountry',
       'exclude_directory' =>  'Meeting_Reg_Pre_Population_Opt_Out__c',
+      'biography'         =>  'Biography__c',
       'sf_id'             =>  'Id',
       'sf_account_id'     =>  'AccountId'
     }
   end
 
   def compare_attr(sf_attrs, person_attr, sf_attr)
-    person_value = person.send(person_attr)
-    sf_value = self.send(sf_attr)
-    if person_value.present? and !person_value.eql?(sf_value)
-      sf_attrs[sf_attr] = person_value
+    if person.respond_to?(person_attr)
+      person_value = person.send(person_attr)
+      sf_value = self.send(sf_attr)
+      if person_value.present? and !person_value.eql?(sf_value)
+        sf_attrs[sf_attr] = person_value
+      end
     end
   end
   def self.find(id)

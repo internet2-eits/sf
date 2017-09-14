@@ -20,6 +20,7 @@ require "sf/room"
 require "sf/venue"
 require "sf/opportunity"
 require "sf/service_institution"
+require "sf/report"
 module Sf
   class << self
     def client

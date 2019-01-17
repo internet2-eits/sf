@@ -161,9 +161,9 @@ class Sf::Contact
     from = 'Seat__c'
     date ||= Date.today
     date = date.strftime('%Y-%m-%d')
-    where = "Committee__r.Name = 'BOT (Board of Trustees)' and
-    Start_Date__c <= #{date} and Actual_End_Date__c >= #{date} and
-    Contact__c <> null"
+    where = "Committee__r.Name = 'BOT (Board of Trustees)' and Start_Date__c <= #{date} and
+    ((Actual_End_Date__c = null and Term_End_Date__c >= #{date}) or Actual_End_Date__c >= #{date})
+    and Contact__c <> null"
     build_contacts(from, where)
   end
 

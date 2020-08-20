@@ -139,7 +139,7 @@ class Sf::Account
         Supporting_Institution__r.InCommon_Weblink__c
         from Service_Institution__c where Service__r.Name = \'InCommon Certificate Service\'
                                and Service_End_Date__c = null
-                               and (Type_of_Support__c = 'Subscriber' or Type_of_Support__c = 'Subscriber Parent')
+                               and (Type_of_Support__c = 'Subscriber' or Type_of_Support__c = 'subscriber_parent')
                                and Do_Not_Publish__c <> true")
     build_collection sobjects.map(&:Supporting_Institution__r) unless sobjects.blank?
   end

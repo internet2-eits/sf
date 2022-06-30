@@ -9,7 +9,7 @@ Add the sf gem to your application's Gemfile:
 For example,
 
 ```
-gem 'sf', :git => 'git+ssh://github.internet2.edu/Internet2-TSG/sf.git', :tag => 'v0.1.65'
+gem 'sf', :git => 'git+ssh://github.internet2.edu/Internet2-TSG/sf.git', :tag => 'v0.1.66'
 ```
 
 And then execute:

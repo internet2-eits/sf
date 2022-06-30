@@ -117,7 +117,7 @@ module Sf
     end
 
     def self.find_by(args = {})
-      where(args).first
+      where(args)&.first
     end
 
     def self.inc_execs_for(account_id = '')

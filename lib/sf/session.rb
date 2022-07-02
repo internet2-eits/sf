@@ -84,14 +84,14 @@ module Sf
       event = Sf::RegEvent.find_by(code__c: code)
       sobjects = Sf.client.query("select Id, cms_session_id__c, (select Id, contact_id__c from Event_Presenters__r)
                                from EventSession__c where event__c = \'#{event.Id}\'")
-      build_collection sobjects unless sobjects.blank?
+      sobjects.blank? ? [] : build_collection(sobjects)
     end
 
     def self.track_presenters_by_event_code(code)
       event = Sf::RegEvent.find_by(code__c: code)
       sobjects = Sf.client.query("select Id, cms_session_id__c, session_type__r.Name, (select Id, contact_id__c from Event_Presenters__r)
                                from EventSession__c where session_type__r.Name = 'Track Session' and event__c = \'#{event.Id}\'")
-      build_collection sobjects unless sobjects.blank?
+      sobjects.blank? ? [] : build_collection(sobjects)
     end
 
     def self.presenter_ids_by_event_code(code)
@@ -117,7 +117,7 @@ module Sf
                                session_type__r.Name, start_time__c, room_id__r.Name,
                                cms_session_id__c, timestamp__c, date__c, end_time__c, auto_publish__c, LastModifiedBy.Name
                                from EventSession__c where #{where_stmt}")
-      build_collection sobjects unless sobjects.blank?
+      sobjects.blank? ? [] : build_collection(sobjects)
     end
 
     def self.where(args = {})
@@ -126,7 +126,7 @@ module Sf
                                session_type__r.Name, start_time__c, room_id__r.Name,
                                cms_session_id__c, timestamp__c, date__c, end_time__c, auto_publish__c
                                from EventSession__c where #{where}")
-      build_collection sobjects unless sobjects.blank?
+      sobjects.blank? ? [] : build_collection(sobjects)
     end
   end
 end

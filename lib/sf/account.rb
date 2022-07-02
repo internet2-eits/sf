@@ -129,7 +129,7 @@ module Sf
                                and (Service_End_Date__c = null or Service_End_Date__c > #{today})
                                and (Service_Start_Date__c = null or Service_Start_Date__c < #{today})
                                and Do_Not_Publish__c <> true")
-      build_collection sobjects.map(&:Supporting_Institution__r) unless sobjects.blank?
+      sobjects.blank? ? [] : build_collection(sobjects.map(&:Supporting_Institution__r))
     end
 
     def self.cert_service_subscribers
@@ -143,7 +143,7 @@ module Sf
                                and Service_End_Date__c = null
                                and (Type_of_Support__c = 'Subscriber' or Type_of_Support__c = 'subscriber_parent')
                                and Do_Not_Publish__c <> true")
-      build_collection sobjects.map(&:Supporting_Institution__r) unless sobjects.blank?
+      sobjects.blank? ? [] : build_collection(sobjects.map(&:Supporting_Institution__r))
     end
 
     private
@@ -156,7 +156,7 @@ module Sf
     # The latest subscription is included only in case of the multiple subscriptions of the same service.
     def start_dates_by_subscription
       start_dates = {}
-      subscriptions.each { |s| start_dates[s.Service__r.Name] = s.Service_Start_Date__c }
+      subscriptions&.each { |s| start_dates[s.Service__r.Name] = s.Service_Start_Date__c }
       start_dates
     end
   end

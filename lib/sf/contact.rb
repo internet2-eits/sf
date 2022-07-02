@@ -113,7 +113,7 @@ module Sf
     def self.where(args = {})
       where = args.map { |k, v| "#{k} = \'#{v}\'" }.join(' and ')
       sobjects = Sf.client.query("select #{FIELDS_SELECT_STR} from Contact where #{where}")
-      build_collection sobjects unless sobjects.blank?
+      sobjects.blank? ? [] : build_collection(sobjects)
     end
 
     def self.find_by(args = {})

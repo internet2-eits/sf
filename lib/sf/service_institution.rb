@@ -35,7 +35,7 @@ module Sf
     def self.where(args = {})
       where = args.map { |k, v| "#{k} = \'#{v}\'" }.join(' and ')
       sobjects = Sf.client.query("select #{FIELDS_SELECT_STR} from #{API_NAME} where #{where}")
-      build_collection sobjects unless sobjects.blank?
+      sobjects.blank? ? [] : build_collection(sobjects)
     end
   end
 end

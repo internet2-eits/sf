@@ -49,7 +49,7 @@ module Sf
       sobjects = Sf.client.query("select Id, event__c, contact__c, sponsor__c, logo_url__c,
                                cms_sponsor_id__c, cms_sponsor_name__c, sponsorship_type__c
                                from EventSponsorship__c where #{where}")
-      build_collection sobjects unless sobjects.blank?
+      sobjects.blank? ? [] : build_collection(sobjects)
     end
   end
 end

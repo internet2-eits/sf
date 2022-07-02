@@ -173,12 +173,12 @@ module Sf
     def self.query_with_reg_item_codes(where_stmt, order_stmt)
       reg_item_select = 'select code__c, reg_rate_code__c from reg_items__r'
       sobjects = Sf.client.query("select Id, #{FIELDS_SELECT_STR}, (#{reg_item_select}) from RegRegistration__c where #{where_stmt} #{order_stmt}")
-      build_collection sobjects unless sobjects.blank?
+      sobjects.blank? ? [] : build_collection(sobjects)
     end
 
     def self.query(where_stmt, order_stmt)
       sobjects = Sf.client.query("select Id, #{FIELDS_SELECT_STR} from RegRegistration__c where #{where_stmt} #{order_stmt}")
-      build_collection sobjects unless sobjects.blank?
+      sobjects.blank? ? [] : build_collection(sobjects)
     end
 
     def self.attendees_for(event_code, reg_item_code)
@@ -189,6 +189,7 @@ module Sf
       where = "code__c = \'#{reg_item_code}\' and #{rr}.event_code__c = \'#{event_code}\'"
       sobjects = Sf.client.query("select #{selects} from RegItem__c where #{where}")
       build_collection sobjects.map(&:reg_registration_id__r) unless sobjects.blank?
+      sobjects.blank? ? [] : build_collection(sobjects.map(&:reg_registration_id__r))
     end
 
     def self.roster_for(event_code, reg_item_code)

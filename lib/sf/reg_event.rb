@@ -39,13 +39,13 @@ module Sf
     def self.where(args = {})
       where = args.map { |k, v| "#{k} = \'#{v}\'" }.join(' and ')
       sobjects = Sf.client.query("select #{FIELDS_SELECT_STR} from RegEvent__c where #{where}")
-      build_collection sobjects unless sobjects.blank?
+      sobjects.blank? ? [] : build_collection(sobjects)
     end
 
     def self.by_codes(codes = [])
       where = codes.map { |code| "code__c = \'#{code}\'" }.join(' or ')
       sobjects = Sf.client.query("select #{FIELDS_SELECT_STR} from RegEvent__c where #{where}")
-      build_collection sobjects unless sobjects.blank?
+      sobjects.blank? ? [] : build_collection(sobjects)
     end
 
     def self.create_from_event(event)

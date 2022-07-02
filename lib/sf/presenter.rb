@@ -20,7 +20,7 @@ module Sf
     def where(args = {})
       where = args.map { |k, v| "#{k} = \'#{v}\'" }.join(' and ')
       sobjects = Sf.client.query("select Id, Name, cms_presenter_id__c from #{class_name} where #{where}")
-      build_collection sobjects unless sobjects.blank?
+      sobjects.blank? ? [] : build_collection(sobjects)
     end
   end
 end

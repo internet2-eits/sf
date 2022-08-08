@@ -53,10 +53,10 @@ module Sf
         attrs['payment_reference_id__c'] = payment.pnref
         attrs['bank_authorization_code__c'] = payment.authcode
       end
-      if sf_reg_id = Sf.client.create!('RegRegistration__c', attrs)
+      if (sf_reg_id = Sf.client.create!('RegRegistration__c', attrs))
         registration.reg_items.each do |reg_item|
           # TODO: rescue and rollback
-          reg_item.save if reg_item.sf_reg_item_id = Sf::RegItem.create_for(reg_item, sf_reg_id)
+          reg_item.save if (reg_item.sf_reg_item_id = Sf::RegItem.create_for(reg_item, sf_reg_id))
         end
       end
       sf_reg_id
@@ -109,7 +109,8 @@ module Sf
         'reference_id' => 'reference_id__c',
         'balance' => 'balance__c',
         'from_ip_address' => 'ip_address__c',
-        'sf_reg_event_id' => 'reg_event_id__c'
+        'sf_reg_event_id' => 'reg_event_id__c',
+        'eppn' => 'eppn__c'
       }
     end
 

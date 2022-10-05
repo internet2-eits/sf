@@ -48,6 +48,13 @@ module Sf
       sobjects.blank? ? [] : build_collection(sobjects)
     end
 
+    def self.active_since_past_year
+      year_ago = Time.now.years_ago(1).iso8601
+      where = "status__c = 'active' and end_date__c > #{year_ago}"
+      sobjects = Sf.client.query("select #{FIELDS_SELECT_STR} from RegEvent__c where #{where}")
+      sobjects.blank? ? [] : build_collection(sobjects)
+    end
+
     def self.create_from_event(event)
       return if event.nil? || event.id.nil? || !event.instance_of?(Event)
 

@@ -50,7 +50,13 @@ module Sf
 
     def self.active_since_past_year
       year_ago = Time.now.years_ago(1).iso8601
-      where = "status__c = 'active' and end_date__c > #{year_ago}"
+      active_since(year_ago)
+    end
+
+    def self.active_since(date)
+      return [] if date.nil?
+
+      where = "status__c = 'active' and end_date__c > #{date}"
       sobjects = Sf.client.query("select #{FIELDS_SELECT_STR} from RegEvent__c where #{where}")
       sobjects.blank? ? [] : build_collection(sobjects)
     end

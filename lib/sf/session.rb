@@ -32,7 +32,6 @@ module Sf
       attrs['event__c'] = sf_event.Id
       attrs['title__c'] = proposal.session_title
       attrs['abstract__c'] = proposal.abstract
-      attrs['cms_proposal_id__c'] = proposal.id
       attrs['submitter_email__c'] = proposal.submitter_email
       attrs['submitter_phone__c'] = proposal.submitter_phone
       attrs['cms_proposal_id__c'] = proposal.id
@@ -40,14 +39,8 @@ module Sf
         sf_session_type = Sf::SessionType.find_by(reg_event__c: sf_event.Id, cms_session_type_id__c: session_type_id)
         attrs['session_type__c'] = sf_session_type.Id unless sf_session_type.blank?
       end
-      if (primary_track_id = proposal.primary_track_id)
-        sf_primary_track = Sf::Track.find_by(reg_event_id__c: sf_event.Id, cms_track_id__c: primary_track_id)
-        attrs['primary_track_id__c'] = sf_primary_track.Id unless sf_primary_track.blank?
-      end
-      if (secondary_track_id = proposal.secondary_track_id)
-        sf_secondary_track = Sf::Track.find_by(reg_event_id__c: sf_event.Id, cms_track_id__c: secondary_track_id)
-        attrs['secondary_track_id__c'] = sf_secondary_track.Id unless sf_secondary_track.blank?
-      end
+      attrs['primary_track_id__c'] = proposal.primary_track_id
+      attrs['secondary_track_id__c'] = proposal.secondary_track_id
       attrs['timestamp__c'] = Time.now.iso8601
       attrs['cms_meeting_id__c'] = meeting_id
       attrs

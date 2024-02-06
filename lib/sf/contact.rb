@@ -99,11 +99,11 @@ module Sf
     end
 
     def compare_attr(sf_attrs, person_attr, sf_attr)
-      if person.respond_to?(person_attr)
-        person_value = person.send(person_attr)
-        sf_value = send(sf_attr)
-        sf_attrs[sf_attr] = person_value if person_value.present? && !person_value.eql?(sf_value)
-      end
+      return unless person.respond_to?(person_attr)
+
+      person_value = person.send(person_attr)
+      sf_value = send(sf_attr)
+      sf_attrs[sf_attr] = person_value if person_value.present? && !person_value.eql?(sf_value)
     end
 
     def self.find(id)
@@ -111,7 +111,7 @@ module Sf
     end
 
     def self.where(args = {})
-      where = args.map { |k, v| "#{k} = \'#{v}\'" }.join(' and ')
+      where = args.map { |k, v| "#{k} = \'#{escape_single_quote(v)}\'" }.join(' and ')
       sobjects = Sf.client.query("select #{FIELDS_SELECT_STR} from Contact where #{where}")
       sobjects.blank? ? [] : build_collection(sobjects)
     end
@@ -176,6 +176,11 @@ module Sf
       func_titles = Sf.client.picklist_values('Contact', 'Functional_Title__c').map { |f| f if f.active }
       func_titles.compact.sort { |a, b| a.label <=> b.label }
       func_titles
+    end
+
+    # SOSQL needs the single quote to be escaped.
+    def self.escape_single_quote(str)
+      str.to_s.gsub("'", "\\\\'")
     end
 
     private
